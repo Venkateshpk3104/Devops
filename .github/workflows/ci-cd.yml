@@ -1,0 +1,61 @@
+name: CI/CD - Code, ML Model Validation & Auto-Deploy
+
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [main, dev, 'feature/**']
+
+jobs:
+  validate-and-test:
+    name: Lint, ML Model Validation & Docker Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest httpx flake8
+
+      - name: Code Lint & Syntax Check (Flake8)
+        run: |
+          flake8 src server.py tests --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      - name: Run Code & ML Model Routing Validation Tests
+        env:
+          GROQ_API_KEY: "ci-mock-key"
+          OPENROUTER_API_KEY: "ci-mock-key"
+        run: |
+          pytest -v tests/
+
+      - name: Verify Production Docker Image Build
+        run: |
+          docker build -t latency-aware-router:ci .
+
+  deploy-to-live-server:
+    name: Auto-Deploy Approved Main Branch to Live Server
+    needs: validate-and-test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Live Production Deploy Hook
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "DEPLOY_HOOK_URL secret is not configured in GitHub repository settings."
+            exit 1
+          fi
+          curl -f -X POST "$DEPLOY_HOOK_URL"
+          echo "Live server deployment triggered successfully!"
