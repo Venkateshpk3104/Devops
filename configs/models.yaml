@@ -1,0 +1,42 @@
+models:
+  model_a:
+    name: "Fast-Small (GPT-OSS-20B)"
+    provider: "groq"
+    base_url: "https://api.groq.com/openai/v1"
+    api_key_env: "GROQ_API_KEY"
+    model_id: "openai/gpt-oss-20b"
+    simulated_cost_per_call: 0.10
+    prior_latency_sec: 0.40
+    prior_quality:
+      factual: 0.82
+      summarization: 0.74
+      reasoning: 0.65
+      coding: 0.58
+
+  model_b:
+    name: "Medium (Qwen3.8-27B)"
+    provider: "groq"
+    base_url: "https://api.groq.com/openai/v1"
+    api_key_env: "GROQ_API_KEY"
+    model_id: "qwen/qwen3.8-27b"
+    simulated_cost_per_call: 0.50
+    prior_latency_sec: 0.90
+    prior_quality:
+      factual: 0.88
+      summarization: 0.86
+      reasoning: 0.83
+      coding: 0.81
+
+  model_c:
+    name: "Large-Reasoning (GPT-OSS-120B)"
+    provider: "groq"
+    base_url: "https://api.groq.com/openai/v1"
+    api_key_env: "GROQ_API_KEY"
+    model_id: "openai/gpt-oss-120b"
+    simulated_cost_per_call: 2.00
+    prior_latency_sec: 1.60
+    prior_quality:
+      factual: 0.94
+      summarization: 0.92
+      reasoning: 0.94
+      coding: 0.93

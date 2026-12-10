@@ -1,0 +1,5 @@
+Method,Accuracy (%),Avg Latency (s),Avg Cost (units),SLA Violations (%),Routing Mix (A/B/C)
+Always Large (C),93.8,0.765,0.534,18.8,0/0/16
+Always Small (A),93.8,0.577,0.03,0.0,16/0/0
+Cost-Only Router,93.8,0.577,0.03,0.0,16/0/0
+Latency-Aware Router (Ours),93.8,0.555,0.049,0.0,13/2/1

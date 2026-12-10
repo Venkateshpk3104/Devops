@@ -1,0 +1,5 @@
+method,accuracy_pct,avg_latency_s,avg_cost,sla_violation_pct
+Always Small (model_a),47.9,0.791,0.0384,0.0
+Always Large (model_c),71.9,0.928,0.7556,0.0
+Cost-Only Router (No SLA),88.5,3.344,0.0705,18.8
+Latency-Aware Router (Ours),67.7,0.755,0.0629,1.0
