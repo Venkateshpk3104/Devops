@@ -2868,5 +2868,225 @@
     "completion_tokens": 596,
     "simulated_cost": 0.427,
     "from_cache": false
+  },
+  "341d81063d989655c0751ca41e74fcff106ee46aba461086545f6c5c8a63cdb1": {
+    "tier": "model_a",
+    "model_id": "openai/gpt-oss-20b",
+    "response": "1. **Identify key comparison dimensions**  \n   - Leader election mechanisms  \n   - Split\u2011brain prevention strategies  \n   - Fault\u2011tolerance thresholds (number of failures tolerated)  \n   - Network\u2011partition recovery procedures  \n\n2. **Gather and tabulate algorithm\u2011specific details**  \n   - For Raft: leader election via term numbers and voting, explicit leader lease, log replication, safety via majority, recovery by catching up logs.  \n   - For Paxos: leader (proposer) election via randomized timeouts, no explicit lease, log via log\u2011position proposals, safety via quorum intersection, recovery by re\u2011proposing missing entries.  \n\n3. **Analyze and summarize differences**  \n   - Compare how each algorithm handles split\u2011brain (Raft\u2019s lease vs Paxos\u2019s quorum intersection).  \n   - Contrast fault\u2011tolerance thresholds (both require >\u202fN/2 replicas).  \n   - Evaluate partition recovery speed and consistency guarantees.  \n   - Present findings in a concise comparison table",
+    "latency_sec": 0.6778,
+    "prompt_tokens": 137,
+    "completion_tokens": 220,
+    "simulated_cost": 0.0357,
+    "from_cache": false
+  },
+  "cfe33e4617de504dce0fef91dba95d5ac55f2c2ef325e31f2b779e62119c8da3": {
+    "tier": "model_b",
+    "model_id": "qwen/qwen3.8-27b",
+    "response": "Here is a comprehensive comparison of the Raft and Paxos consensus algorithms, structured according to your plan.\n\n### 1. Key Comparison Dimensions\n\nTo accurately compare Raft and Paxos, we focus on four critical operational aspects:\n*   **Leader Election:** How a single coordinator is chosen and maintained.\n*   **Split-Brain Prevention:** Mechanisms to ensure only one leader exists during network partitions.\n*   **Fault Tolerance:** The maximum number of node failures the system can withstand while remaining available and consistent.\n*   **Partition Recovery:** How the system re-establishes consistency and leadership after a network partition heals.\n\n### 2. Algorithm-Specific Details\n\n#### **Raft**\n*   **Leader Election:**\n    *   Uses **term numbers** to distinguish epochs.\n    *   A node becomes a candidate if it does not receive heartbeats from a leader within a randomized election timeout.\n    *   Candidates request votes from peers; a candidate wins if it receives votes from a **majority** of the cluster.\n    *   The elected leader sends periodic **heartbeats** (pre-vote/append entries) to maintain its authority.\n*   **Split-Brain Prevention:**\n    *   Relies on **majority voting** and **term numbers**.\n    *   Two leaders cannot exist in the same term because a majority cannot vote for two different candidates in the same term.\n    *   If a partition occurs, only the partition containing a majority of nodes can elect a leader. The minority partition cannot form a majority, thus preventing split-brain.\n    *   **Lease-like behavior:** While Raft does not use explicit time-based leases like some other protocols, the requirement for continuous heartbeats and the inability of a minority partition to commit entries effectively prevents stale leaders from committing new data.\n*   **Fault Tolerance:**\n    *   Tolerates up to **\u230a(N-1)/2\u230b** failures, where N is the total number of nodes.\n    *   Requires a **majority** (more than N/2) of nodes to be available for both leader election and log replication.\n*   **Network Partition Recovery:**\n    *   When the partition heals, the minority partition\u2019s nodes will detect a higher term from the majority partition\u2019s leader.\n    *   They step down and adopt the leader\u2019s log, discarding any uncommitted entries they may have had.\n    *   Log consistency is restored by the leader overwriting conflicting entries in followers.\n\n#### **Paxos**\n*   **Leader Election:**\n    *   Paxos is **leaderless** in its basic form (Multi-Paxos adds a leader for efficiency).\n    *   In **Multi-Paxos**, a leader is elected using a similar randomized timeout mechanism, but the protocol does not strictly require a leader for safety.\n    *   Proposers (which can act as leaders) use **round numbers** (analogous to Raft\u2019s terms) to ensure only one proposer can succeed in a round.\n    *   No explicit heartbeat-based lease; instead, safety is maintained through **quorum intersection**.\n*   **Split-Brain Prevention:**\n    *   Relies on **quorum intersection**: Any two majorities (quorums) must share",
+    "latency_sec": 2.2618,
+    "prompt_tokens": 275,
+    "completion_tokens": 700,
+    "simulated_cost": 0.4875,
+    "from_cache": false
+  },
+  "231045b5ebe97fd3f7e17a9d5ea0dd9535049e615e8952e6fb360771c21d7b31": {
+    "tier": "model_a",
+    "model_id": "openai/gpt-oss-20b",
+    "response": "**Step 1 \u2013 Formal safety proofs**  \n- Construct a rigorous safety theorem for Raft and Multi\u2011Paxos that holds under arbitrary asynchronous message delays and network partitions, explicitly handling split\u2011brain cases.  \n- Prove that the leader election and log\u2011replication rules guarantee that no two leaders can commit conflicting entries, even when partitions heal.  \n\n**Step 2 \u2013 Quorum\u2011intersection invariants for dynamic membership**  \n- Derive the exact quorum size formulas for Raft\u2019s joint consensus reconfiguration and for Multi\u2011Paxos\u2019s single\u2011server change protocol.  \n- Show that the intersection of any two quorums (old, joint, and new) is non\u2011empty, ensuring consistency during membership changes.  \n\n**Step 3 \u2013 Complexity, latency, and liveness analysis**  \n- Compute worst\u2011case message complexity and tail\u2011latency bounds for recovery after simultaneous leader and follower crashes in both protocols.  \n- Formally state liveness guarantees, explaining how each protocol",
+    "latency_sec": 0.6257,
+    "prompt_tokens": 207,
+    "completion_tokens": 220,
+    "simulated_cost": 0.0427,
+    "from_cache": false
+  },
+  "1d22bbac1183bc420c04a38dd05c85d551d057768f79d3444474097f67d4fb91": {
+    "tier": "model_b",
+    "model_id": "qwen/qwen3.8-27b",
+    "response": "Here is a rigorous formal analysis comparing the Raft and Multi-Paxos consensus protocols across the four specified dimensions.\n\n### 1. Mathematical Proof of Safety Under Asynchronous Network Partitions and Split-Brain Scenarios\n\nSafety in consensus protocols is defined as the property that **no two distinct leaders can commit conflicting entries for the same log index**. We analyze this under the assumption of an asynchronous network where messages may be delayed, lost, or reordered, and where network partitions may occur.\n\n#### **Raft Safety Proof**\n\n**Theorem (Raft Safety):** In Raft, if an entry is committed in a log, it will appear in the logs of all subsequent leaders at the same index.\n\n**Proof:**\nLet $L_1$ and $L_2$ be two leaders such that $L_1$ elected before $L_2$. Let $e$ be an entry committed by $L_1$ at index $i$ in term $t_1$. We must show that $L_2$ must also have entry $e$ at index $i$.\n\n1.  **Commitment Condition:** For $L_1$ to commit $e$ at index $i$, it must have received acknowledgments from a majority of servers in the cluster (size $N$) for the log entry at index $i$ in term $t_1$. Let $M_1$ be the set of servers that acknowledged $e$. $|M_1| > N/2$.\n2.  **Election Condition:** For $L_2$ to become leader in term $t_2 > t_1$, it must have received votes from a majority of servers. Let $M_2$ be the set of servers that voted for $L_2$. $|M_2| > N/2$.\n3.  **Quorum Intersection:** Since $|M_1| + |M_2| > N$, the sets $M_1$ and $M_2$ must intersect. Let $S \\in M_1 \\cap M_2$.\n4.  **Log Matching Property:** Server $S$ voted for $L_2$. According to Raft\u2019s election restriction, a server will only vote for a candidate if the candidate\u2019s log is at least as up-to-date as the server\u2019s own log. Specifically, the candidate\u2019s last log entry must have a term $\\geq$ the server\u2019s last log entry term, and if terms are equal, the candidate\u2019s log must be at least as long.\n5.  **Transitivity of Log Matching:**\n    *   Server $S$ has entry $e$ at index $i$ (since $S \\in M_1$).\n    *   Since $S$ voted for $L_2$, $L_2$\u2019s log must contain an entry at index $i$ with term $\\geq t_1$.\n    *   If $L_2$\u2019s entry at index $i$ has term $> t_1$, it must have been appended after $e$. However, Raft\u2019s log replication ensures that entries are only appended if the log matches up to the previous index.\n    *   Crucially, Raft\u2019s **Log Matching Property** states: If two logs contain an entry with the same index and",
+    "latency_sec": 2.4261,
+    "prompt_tokens": 338,
+    "completion_tokens": 700,
+    "simulated_cost": 0.519,
+    "from_cache": false
+  },
+  "356e570d5c60044eea2863f593eda95eb26fe717c24dde2bd10454786e731f2c": {
+    "tier": "model_a",
+    "model_id": "openai/gpt-oss-20b",
+    "response": "**Step 1 \u2013 Safety & the 3f\u202f+\u202f1 bound**  \n- Show that any two honest replicas that commit at the same sequence number must have received a quorum certificate (QC) of size\u202f2f\u202f+\u202f1.  \n- Prove that two quorums of size\u202f2f\u202f+\u202f1 intersect in at least f\u202f+\u202f1 replicas:  \n  `|Q1| + |Q2| \u2013 n = (2f+1)+(2f+1) \u2013 n \u2265 4f+2 \u2013 (3f+1) = f+1`.  \n- Since at most f replicas are Byzantine, the intersection contains at least one honest replica, which forces the two QCs to contain the same value.  \n- Conclude that n\u202f\u2265\u202f3f\u202f+\u202f1 is necessary (otherwise two disjoint quorums of size\u202f2f\u202f+\u202f1 could exist) and sufficient for safety.\n\n**Step 2 \u2013",
+    "latency_sec": 0.7903,
+    "prompt_tokens": 360,
+    "completion_tokens": 220,
+    "simulated_cost": 0.058,
+    "from_cache": false
+  },
+  "25168123235ce93c88980ad335cdfe93646f97104890d8f9356ffaf86a41ba2b": {
+    "tier": "model_a",
+    "model_id": "openai/gpt-oss-20b",
+    "response": "## 1.  Safety \u2013 the 3\u202ff\u202f+\u202f1 bound\n\nLet  \n\n* **n** \u2013 total number of replicas  \n* **f** \u2013 maximum number of Byzantine replicas  \n* **GST** \u2013 Global Stabilization Time (after which the network is synchronous)  \n\nA *commit* at sequence height *h* is produced only after a replica has received a **commit\u2011certificate (CC)**, i.e. a set of **2\u202ff\u202f+\u202f1** signed messages of the form  \n\n```\nPrepare(h, v)   or   Commit(h, v)\n```\n\nwhere *v* is the value proposed for height *h*.  \nThe protocol guarantees that a replica will commit *v* only if it has seen a CC for *v*.\n\n---\n\n### 1.1  Necessity of n\u202f\u2265\u202f3\u202ff\u202f+\u202f1\n\nAssume **n < 3\u202ff\u202f+ 1**.  \nThen **n \u2264 3\u202ff**.  \nChoose two disjoint sets of replicas, each of size **2\u202ff\u202f+\u202f1**.  \nBecause **2\u202ff\u202f+\u202f1 + 2\u202ff\u202f+\u202f1 = 4\u202ff\u202f+\u202f2 > n**, the pigeon\u2011hole principle guarantees that the two sets cannot be disjoint.  \nBut if **n \u2264 3\u202ff**, we can construct two *disjoint* quorums of size **2\u202ff\u202f+\u202f1** by letting the Byzantine replicas occupy the overlap.  \nWith such a configuration a Byzantine primary can send two different values to two disjoint groups of honest replicas, each group forming a quorum of **2\u202ff\u202f+\u202f1** and committing a different value at the same height.  \nThus safety would be violated.  \nHence **n \u2265 3\u202ff\u202f+\u202f1** is *necessary*.\n\n---\n\n### 1.2  Sufficiency of n\u202f\u2265\u202f3\u202ff\u202f+\u202f1\n\nLet two honest replicas, *R\u2081* and *R\u2082*, commit values *v\u2081* and *v\u2082* at the same height *h*.  \nEach commit is based on a CC of size **2\u202ff\u202f+\u202f1**:\n\n```\nCC\u2081 = { Prepare(h, v\u2081)  from 2\u202ff\u202f+\u202f1 replicas }\nCC\u2082 = { Prepare(h, v\u2082)  from 2\u202ff\u202f+\u202f1 replicas }\n```\n\nLet **Q\u2081** and **Q\u2082** be the sets of replicas that signed the messages in **CC\u2081** and **CC\u2082**, respectively.  \nBoth sets have size **2\u202ff\u202f+\u202f1**.  \nTheir intersection size is bounded below by\n\n```\n|Q\u2081 \u2229 Q\u2082| \u2265 |Q\u2081| + |Q\u2082| \u2013 n\n          = (2\u202ff\u202f+\u202f1) + (2\u202ff\u202f+\u202f1) \u2013 n\n          = 4\u202ff\u202f+\u202f2 \u2013 n\n```\n\nWith **n \u2265 3\u202ff\u202f+\u202f1** we obtain\n\n```\n|Q\u2081 \u2229 Q\u2082| \u2265 4\u202ff\u202f+\u202f2 \u2013 (3\u202ff\u202f+\u202f1) = f",
+    "latency_sec": 1.3026,
+    "prompt_tokens": 545,
+    "completion_tokens": 700,
+    "simulated_cost": 0.1245,
+    "from_cache": false
+  },
+  "bfbc9e9062ecaf2f3a04cd5f6e630e378367d755531e33896256271d717c2b9c": {
+    "tier": "model_a",
+    "model_id": "openai/gpt-oss-20b",
+    "response": "1. Define the theorem statement, assumptions, and desired complexity bound.  \n2. Construct a concise proof with exactly five proof steps.  \n3. Output a raw JSON object with keys \"theorem\", \"assumptions\", \"proof_steps\", and \"complexity_bound\".",
+    "latency_sec": 0.634,
+    "prompt_tokens": 163,
+    "completion_tokens": 73,
+    "simulated_cost": 0.0236,
+    "from_cache": false
+  },
+  "c201480fc5570d513468ef50d5472e93040cd730211f2effade9bae59f12518c": {
+    "tier": "model_c",
+    "model_id": "openai/gpt-oss-120b",
+    "response": "{\n  \"theorem\": \"In an asynchronous distributed system that may experience network partitions, it is impossible for a replicated data store to simultaneously guarantee Consistency, Availability, and Partition tolerance (CAP).\",\n  \"assumptions\": [\n    \"The system is asynchronous: there is no bound on message delivery time.\",\n    \"Network partitions can occur, isolating subsets of nodes from each other.\",\n    \"Consistency is defined as linearizability (all operations appear to execute atomically in a total order).\",\n    \"Availability requires that every non-failing node must eventually respond to client requests.\",\n    \"Nodes may fail by crashing but do not exhibit Byzantine behavior.\"\n  ],\n  \"proof_steps\": [\n    \"Assume, for contradiction, that a protocol P satisfies Consistency, Availability, and Partition tolerance under the given assumptions.\",\n    \"Consider a network partition that separates the system into two non\u2011communicating groups G1 and G2, each containing at least one correct node.\",\n    \"A client issues a write operation w to a node in G1; by Availability, the node must acknowledge w immediately, even though nodes in G2 cannot receive the message due to the partition.\",\n    \"Later, a client issues a read operation r to a node in G2; by Availability, the node must return a value. Since G2 has not received w, the only value it can return is the pre\u2011partition state, which contradicts Linearizability because r observes a state that does not reflect the completed write w.\",\n    \"Thus the assumption that P can provide all three properties leads to a contradiction; therefore any protocol that tolerates partitions must sacrifice either Consistency or Availability.\"\n  ],\n  \"complexity_bound\": \"The impossibility holds regardless of algorithmic complexity; the lower bound is \u2126(1) messages for any operation, showing that no amount of optimization can circumvent the CAP trade\u2011off under the stated asynchronous and partitioned model.\"\n}",
+    "latency_sec": 1.1291,
+    "prompt_tokens": 200,
+    "completion_tokens": 442,
+    "simulated_cost": 1.284,
+    "from_cache": false
+  },
+  "b3fbd47137b3b9862e2ef108519e95e4df223dbb91ace1a03dba0e508a1d10aa": {
+    "tier": "model_a",
+    "model_id": "openai/gpt-oss-20b",
+    "response": "1. Explain the alignment of the Sun, Moon, and Earth during a new moon.  \n2. Describe how the Moon\u2019s shadow falls on Earth only when the Moon is between the Sun and Earth.  \n3. Summarize why this alignment\u2014and thus a solar eclipse\u2014occurs exclusively at the new\u2011moon phase.",
+    "latency_sec": 0.5751,
+    "prompt_tokens": 124,
+    "completion_tokens": 93,
+    "simulated_cost": 0.0217,
+    "from_cache": false
+  },
+  "ff2d67366ef0e3608f3af90207ef853dd5938e46d8251daac0183c40af7c7a15": {
+    "tier": "model_a",
+    "model_id": "openai/gpt-oss-20b",
+    "response": "**Why a solar eclipse can only happen during a new\u2011moon phase**\n\n| Step | What happens | Why it matters for a solar eclipse |\n|------|--------------|------------------------------------|\n| 1. **Moon\u2019s orbit** | The Moon orbits Earth once every ~27.3\u202fdays. When it is on the same side of Earth as the Sun, the Moon is in the *new\u2011moon* phase. | The Sun, Moon, and Earth are roughly collinear. |\n| 2. **Sun\u2013Moon\u2013Earth alignment** | In a new\u2011moon configuration the Moon lies between the Sun and Earth. The Moon\u2019s shadow (umbra and penumbra) is cast onto Earth\u2019s surface. | A solar eclipse requires the Moon to block the Sun\u2019s light from reaching a point on Earth. |\n| 3. **Shadow geometry** | The Moon\u2019s umbra (the dark, central part of the shadow) is a narrow cone that touches Earth only near the equator. The penumbra (partial shadow) covers a wider area. | Only when the Moon is directly between Sun and Earth can its shadow fall on Earth. |\n| 4. **Other phases** | During a *full moon* the Moon is opposite the Sun, so it is on the far side of Earth. Its shadow falls on the far side of Earth, not on the near side. | No shadow reaches the Earth\u2019s near side \u2192 no solar eclipse. |\n| 5. **Result** | Therefore, a solar eclipse can occur **only** when the Moon is in the new\u2011moon phase, because that is the only time the Moon can physically block the Sun\u2019s light from reaching the Earth. |\n\n**Bottom line:** A solar eclipse requires the Moon to be positioned between the Sun and Earth, which happens only during the new\u2011moon phase. All other lunar phases place the Moon on the opposite side of Earth, so its shadow never falls on the Earth\u2019s near side.",
+    "latency_sec": 1.0975,
+    "prompt_tokens": 171,
+    "completion_tokens": 419,
+    "simulated_cost": 0.059,
+    "from_cache": false
+  },
+  "279670fdd995ef0aa9413039c6136eff0c5150a2034d25c781ebb81d3da35d63": {
+    "tier": "model_a",
+    "model_id": "openai/gpt-oss-20b",
+    "response": "**Fiscal Policy vs. Monetary Policy**\n\n| Feature | Fiscal Policy | Monetary Policy |\n|---------|---------------|-----------------|\n| **Who controls it?** | National government (legislature & executive) | Central bank (e.g., Federal Reserve, ECB, Bank of England) |\n| **Primary instruments** | \u2022 Government spending (public works, subsidies, transfers) <br>\u2022 Taxation (rates, deductions, credits) | \u2022 Policy interest rates (e.g., federal funds rate) <br>\u2022 Open\u2011market operations (buy/sell government securities) <br>\u2022 Reserve requirements & discount rate |\n| **Goal in a recession** | \u2022 **Stimulate demand**: increase spending or cut taxes to boost consumption & investment. <br>\u2022 Example: infrastructure stimulus, unemployment benefits. | \u2022 **Lower borrowing costs**: cut rates or buy securities to increase money supply, encouraging loans and spending. <br>\u2022 Example: rate cuts, quantitative easing. |\n| **Goal in high inflation** | \u2022 **Cool demand**: cut spending or raise taxes to reduce disposable income and aggregate demand. <br>\u2022 Example: tax hikes, reduced transfer payments. | \u2022 **Raise borrowing costs**: increase rates or sell securities to shrink money supply, curbing spending and borrowing. <br>\u2022 Example: rate hikes, tightening open\u2011market operations. |\n| **Speed of implementation** | Slower \u2013 requires legislative approval and budget cycles. | Faster \u2013 central bank can change rates or conduct operations within days. |\n| **Political constraints** | High \u2013 subject to elections, public opinion, and budgetary politics. | Lower \u2013 central banks usually operate independently to avoid political pressure. |\n| **Typical coordination** | Fiscal policy often complements monetary policy (e.g., stimulus when rates are low). | Monetary policy can offset fiscal shocks (e.g., high rates to counteract expansionary fiscal policy). |\n\n**Bottom line:**  \n- **Fiscal policy** is a government\u2011controlled tool that directly changes spending and taxes to influence aggregate demand.  \n- **Monetary policy** is a central\u2011bank\u2011controlled tool that adjusts the cost and availability of money to influence borrowing, spending, and inflation. Both aim to stabilize the economy but use different levers and operate at different speeds.",
+    "latency_sec": 0.9117,
+    "prompt_tokens": 105,
+    "completion_tokens": 482,
+    "simulated_cost": 0.0587,
+    "from_cache": false
+  },
+  "f363b4793234d9f34ff52aa5e1ba23cb4912177924ff49d669febdd29b20a7a6": {
+    "tier": "model_a",
+    "model_id": "openai/gpt-oss-20b",
+    "response": "APPROVED",
+    "latency_sec": 0.5592,
+    "prompt_tokens": 612,
+    "completion_tokens": 51,
+    "simulated_cost": 0.0663,
+    "from_cache": false
+  },
+  "ac9f0cd22cf2a27421667b327bacdceee78e2da5d71776f748283af5e856f04b": {
+    "tier": "model_a",
+    "model_id": "openai/gpt-oss-20b",
+    "response": "1. **Define comparison criteria**  \n   - List the four aspects: response speed, specificity, cellular components, and immunological memory after vaccination.  \n   - Note key characteristics for innate immunity (e.g., first\u2011line defense, non\u2011specific, rapid) and adaptive immunity (e.g., antigen\u2011specific, slower onset, memory).\n\n2. **Gather and organize data**  \n   - For each aspect, collect concise facts for both innate and adaptive immunity.  \n   - Use bullet points or a table to keep the comparison clear and side\u2011by\u2011side.\n\n3. **Summarize findings**  \n   - Write a brief paragraph highlighting the main differences and similarities, emphasizing how vaccination specifically engages adaptive memory while innate responses remain non\u2011memory\u2011based.",
+    "latency_sec": 0.7463,
+    "prompt_tokens": 137,
+    "completion_tokens": 172,
+    "simulated_cost": 0.0309,
+    "from_cache": false
+  },
+  "daf41ddb726205f26d3c458d1a3025164d57e4c11f25b6aa6521cc3fcaa7d125": {
+    "tier": "model_c",
+    "model_id": "openai/gpt-oss-120b",
+    "response": "**Innate vs. Adaptive Immunity \u2013 A Side\u2011by\u2011Side Comparison**\n\n| Feature | Innate Immunity | Adaptive (Acquired) Immunity |\n|---------|----------------|------------------------------|\n| **Response speed** | **Very rapid** \u2013 seconds to minutes after a pathogen breaches barriers. <br>\u2022 Activation of physical barriers, antimicrobial peptides, complement, and phagocytes occurs almost immediately. | **Slower onset** \u2013 hours to days before a measurable response. <br>\u2022 Na\u00efve B\u2011 and T\u2011cells require antigen presentation, clonal expansion, and differentiation before effectors appear. |\n| **Specificity** | **Broad, non\u2011specific** pattern\u2011recognition. <br>\u2022 Recognizes conserved pathogen\u2011associated molecular patterns (PAMPs) via germline\u2011encoded receptors (e.g., TLRs, NLRs, C\u2011type lectins). | **Highly specific** antigen recognition. <br>\u2022 Each B\u2011cell receptor (BCR) and T\u2011cell receptor (TCR) is generated by somatic recombination, allowing recognition of virtually any peptide or polysaccharide epitope. |\n| **Cellular components** | \u2022 **Physical barriers** \u2013 skin, mucosal epithelium, tight junctions.<br>\u2022 **Soluble factors** \u2013 complement proteins, collectins, defensins, cytokines (e.g., IL\u20111, TNF\u2011\u03b1).<br>\u2022 **Phagocytes** \u2013 neutrophils, macrophages, dendritic cells (also act as antigen\u2011presenting cells).<br>\u2022 **Natural killer (NK) cells** \u2013 detect stressed or infected cells lacking MHC\u2011I.<br>\u2022 **Mast cells, eosinophils, basophils** \u2013 mediate inflammation and anti\u2011parasitic responses. | \u2022 **Lymphocytes** \u2013 B\u2011cells (antibody\u2011producing plasma cells & memory B\u2011cells) and T\u2011cells (CD4\u207a helper, CD8\u207a cytotoxic, regulatory, and memory subsets).<br>\u2022 **Antigen\u2011presenting cells (APCs)** \u2013 dendritic cells, macrophages, B\u2011cells (present processed peptide\u2013MHC complexes to T\u2011cells).<br>\u2022 **Soluble effectors** \u2013 high\u2011affinity antibodies (IgM \u2192 class\u2011switched IgG, IgA, IgE) and cytokines (IL\u20112, IFN\u2011\u03b3, IL\u20114, etc.) that shape the response. |\n| **Immunological memory (after vaccination)** | **No true memory**. <br>\u2022 Re\u2011exposure to the same pathogen elicits the same rapid, generic response; no enhancement in magnitude or speed. | **Robust, long\u2011lasting memory**. <br>\u2022 **Memory B\u2011cells** persist for years\u2013decades and can rapidly differentiate into plasma cells that secrete high\u2011affinity antibodies upon re\u2011encounter. <br>\u2022 **Memory T\u2011cells** (central and effector subsets) persist and mount faster, more vigorous cytotoxic or helper responses. <br>\u2022 Vaccines are designed to prime these memory pools without causing disease, providing protective immunity that can last a lifetime (e.g., measles, tet",
+    "latency_sec": 2.0145,
+    "prompt_tokens": 273,
+    "completion_tokens": 700,
+    "simulated_cost": 1.946,
+    "from_cache": false
+  },
+  "047b3f50b085be6c3bede1be86c4dde117fab3d22cc99998fcce201ccedc948d": {
+    "tier": "model_a",
+    "model_id": "openai/gpt-oss-20b",
+    "response": "1. **Design the data structures**  \n   - Create a `Node` dataclass with `key`, `value`, `prev`, and `next` fields.  \n   - Build a `DoublyLinkedList` class that maintains `head` and `tail` sentinel nodes and provides O(1) operations: `add_to_front(node)`, `remove(node)`, and `move_to_front(node)`.  \n   - Implement an `LRUCache` class with a `capacity`, a `dict` mapping keys to nodes, and the linked list.  \n\n2. **Implement thread\u2011safety and core methods**  \n   - Wrap all public methods (`get`, `put`) with a `threading.Lock` to ensure atomicity.  \n   - In `get(key)`: return `-1` if missing; otherwise move the node to the front and return its value.  \n   - In `put(key, value)`:",
+    "latency_sec": 0.7045,
+    "prompt_tokens": 144,
+    "completion_tokens": 220,
+    "simulated_cost": 0.0364,
+    "from_cache": false
+  },
+  "8a29ae4fd02a8a1421fd8400790b5349c61367efaa3ae32af5d8ca2abc789cfc": {
+    "tier": "model_a",
+    "model_id": "openai/gpt-oss-20b",
+    "response": "Below is a **complete, type\u2011annotated, thread\u2011safe LRU cache** implementation in Python.  \nIt uses a **doubly linked list** (with head/tail sentinels) for O(1) ordering and a **hash map** (`dict`) for O(1) key lookup.  \nAll public operations (`get`, `put`) are protected by a `threading.Lock` so the cache can be safely used from multiple threads.\n\n```python\nfrom __future__ import annotations\nfrom dataclasses import dataclass\nfrom typing import Any, Dict, Optional\nimport threading\n\n\n@dataclass\nclass _Node:\n    \"\"\"Internal node of the doubly linked list.\"\"\"\n    key: Any\n    value: Any\n    prev: Optional[\"_Node\"] = None\n    next: Optional[\"_Node\"] = None\n\n\nclass _DoublyLinkedList:\n    \"\"\"\n    A simple doubly linked list with head and tail sentinels.\n    The most recently used node is right after the head.\n    The least recently used node is right before the tail.\n    \"\"\"\n\n    def __init__(self) -> None:\n        self.head: _Node = _Node(None, None)  # sentinel\n        self.tail: _Node = _Node(None, None)  # sentinel\n        self.head.next = self.tail\n        self.tail.prev = self.head\n\n    def _remove(self, node: _Node) -> None:\n        \"\"\"Detach node from the list.\"\"\"\n        prev_node = node.prev\n        next_node = node.next\n        if prev_node is None or next_node is None:\n            raise RuntimeError(\"Node is not linked\")\n        prev_node.next = next_node\n        next_node.prev = prev_node\n        node.prev = node.next = None\n\n    def add_to_front(self, node: _Node) -> None:\n        \"\"\"Insert node right after the head sentinel.\"\"\"\n        node.next = self.head.next\n        node.prev = self.head\n        self.head.next.prev = node\n        self.head.next = node\n\n    def move_to_front(self, node: _Node) -> None:\n        \"\"\"Move an existing node to the front (most\u2011recent position).\"\"\"\n        self._remove(node)\n        self.add_to_front(node)\n\n    def pop_tail(self) -> _Node:\n        \"\"\"\n        Remove and return the node just before the tail sentinel\n        (the least recently used node).\n        \"\"\"\n        if self.tail.prev is self.head:\n            raise IndexError(\"Attempting to pop from an empty list\")\n        lru_node = self.tail.prev\n        self._remove(lru_node)\n        return lru_node\n\n\nclass LRUCache:\n    \"\"\"\n    Thread\u2011safe LRU cache with O(1) get and put operations.\n\n    Parameters\n    ----------\n    capacity : int\n        Maximum number of items the cache can hold. Must be > 0.\n    \"\"\"\n\n    def __init__(self, capacity: int) -> None:\n        if capacity <= 0:\n            raise ValueError(\"Capacity must be a positive integer\")\n        self.capacity: int = capacity\n        self.cache: Dict[Any, _Node] = {}\n        self.dll = _DoublyLinkedList()\n        self.lock = threading.Lock()\n\n    def get(self, key: Any) -> Any:\n        \"\"\"\n        Return",
+    "latency_sec": 0.9666,
+    "prompt_tokens": 319,
+    "completion_tokens": 700,
+    "simulated_cost": 0.1019,
+    "from_cache": false
+  },
+  "da5fa71c2316d360a5255dc57922875da6a6acbd28431262525d7526f0b05e51": {
+    "tier": "model_a",
+    "model_id": "openai/gpt-oss-20b",
+    "response": "1. Create a CTE that ranks employees within each department by salary (descending) and calculates the salary percentile using `PERCENT_RANK()` over the same partition.  \n2. In the outer query, filter the CTE to keep only rows where the rank is \u2264\u202f3, and select the desired columns (department, employee, salary, percentile).  \n3. Order the final result by department and rank.  \n\n```\nWITH ranked AS (\n    SELECT\n        department_id,\n        employee_id,\n        salary,\n        RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS dept_rank,\n        PERCENT_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS salary_percentile\n    FROM employees\n)\nSELECT\n    department_id,\n    employee_id,\n    salary,\n    salary_percentile\nFROM ranked\nWHERE dept_rank <= 3\nORDER BY department_id, dept_rank;\n```",
+    "latency_sec": 0.7959,
+    "prompt_tokens": 141,
+    "completion_tokens": 207,
+    "simulated_cost": 0.0348,
+    "from_cache": false
+  },
+  "a084bcf30ad8f99f4ecaccefccfdf7c7f4129c00178d3206365ada2068bf734b": {
+    "tier": "model_a",
+    "model_id": "openai/gpt-oss-20b",
+    "response": "Here\u2019s a concise, production\u2011ready query that uses a CTE and window functions to return the top\u202f3 highest\u2011paid employees per department, together with the percentile of each employee\u2019s salary within that department.\n\n```sql\n-- 1\ufe0f\u20e3  Rank employees inside each department and compute the salary percentile\nWITH ranked AS (\n    SELECT\n        department_id,\n        employee_id,\n        salary,\n        -- Rank by salary (1 = highest)\n        RANK() OVER (PARTITION BY department_id\n                     ORDER BY salary DESC)          AS dept_rank,\n        -- Percentile of the salary within the department\n        PERCENT_RANK() OVER (PARTITION BY department_id\n                             ORDER BY salary DESC)    AS salary_percentile\n    FROM employees\n)\n\n-- 2\ufe0f\u20e3  Keep only the top 3 per department\nSELECT\n    department_id,\n    employee_id,\n    salary,\n    salary_percentile\nFROM ranked\nWHERE dept_rank <= 3\nORDER BY department_id, dept_rank;\n```\n\n### What this does\n\n| Step | Purpose |\n|------|---------|\n| **CTE (`ranked`)** | Calculates two window functions per department: |\n| | * `RANK()` \u2013 gives the rank of each employee\u2019s salary (ties get the same rank). |\n| | * `PERCENT_RANK()` \u2013 returns a value between 0 and 1 indicating the employee\u2019s salary percentile within the department. |\n| **Outer query** | Filters to the top\u202f3 ranks (`dept_rank <= 3`) and returns the desired columns. |\n| **Ordering** | Results are sorted by department and then by rank, so you can see the highest\u2011paid employee first. |\n\n### Notes\n\n* If you prefer **dense ranking** (no gaps when salaries tie), replace `RANK()` with `DENSE_RANK()`.\n* `PERCENT_RANK()` returns 0 for the lowest salary and 1 for the highest. If you need a different percentile definition (e.g., `CUME_DIST()`), swap it in the CTE.\n* The query is fully ANSI\u2011SQL and works on PostgreSQL 9.4+ (the version that introduced `PERCENT_RANK()`).\n\nFeel free to tweak the column names or add additional fields (e.g., employee name) as needed.",
+    "latency_sec": 0.9683,
+    "prompt_tokens": 313,
+    "completion_tokens": 491,
+    "simulated_cost": 0.0804,
+    "from_cache": false
+  },
+  "16fa33415e9a7e630eef977345232e0fac20ff6f22b089c22cd3b2d2b89fa6cf": {
+    "tier": "model_a",
+    "model_id": "openai/gpt-oss-20b",
+    "response": "**Steps**\n\n1. **Define the class skeleton and data structures**  \n   - Create `RateLimiter` with `capacity`, `refill_rate`, and a dictionary to store each user\u2019s bucket state (`tokens`, `last_refill`).  \n   - Use `time.monotonic()` for timestamps and type hints for all attributes and methods.\n\n2. **Implement `refill()` and `allow_request(user_id)`**  \n   - `refill()` updates a user\u2019s token count based on elapsed time and `refill_rate`.  \n   - `allow_request()` calls `refill()`, then checks if at least one token is available; if so, consumes a token and returns `True`, otherwise returns `False`.\n\n3. **Provide a concise test example**  \n   - Instantiate the limiter, send a burst of requests in a loop, and print the results to demonstrate how the bucket throttles excess traffic.",
+    "latency_sec": 0.7596,
+    "prompt_tokens": 158,
+    "completion_tokens": 204,
+    "simulated_cost": 0.0362,
+    "from_cache": false
+  },
+  "920bfa9940f3e70b8e7f5157df8e4101a3a3bf2e851edcaee57d7bb5b9f1db37": {
+    "tier": "model_a",
+    "model_id": "openai/gpt-oss-20b",
+    "response": "```python\nimport time\nfrom typing import Dict, Tuple\n\n\nclass RateLimiter:\n    \"\"\"\n    A simple token\u2011bucket rate limiter.\n\n    Parameters\n    ----------\n    capacity : int\n        Maximum number of tokens the bucket can hold.\n    refill_rate : float\n        Tokens added to the bucket per second.\n    \"\"\"\n\n    def __init__(self, capacity: int, refill_rate: float) -> None:\n        self.capacity: int = capacity\n        self.refill_rate: float = refill_rate\n        # user_id -> (tokens, last_refill_timestamp)\n        self._buckets: Dict[str, Tuple[float, float]] = {}\n\n    def _refill(self, user_id: str) -> None:\n        \"\"\"\n        Refill the bucket for *user_id* based on the elapsed time since the last\n        refill.  The bucket is capped at ``self.capacity``.\n        \"\"\"\n        now = time.monotonic()\n        tokens, last = self._buckets.get(user_id, (self.capacity, now))\n        elapsed = now - last\n        # Add tokens proportional to elapsed time\n        tokens += elapsed * self.refill_rate\n        # Cap at capacity\n        tokens = min(tokens, self.capacity)\n        self._buckets[user_id] = (tokens, now)\n\n    def allow_request(self, user_id: str) -> bool:\n        \"\"\"\n        Return ``True`` if the request is allowed (i.e. a token is available),\n        otherwise ``False``.  A token is consumed when the request is allowed.\n        \"\"\"\n        self._refill(user_id)\n        tokens, last = self._buckets[user_id]\n        if tokens >= 1.0:\n            # Consume one token\n            self._buckets[user_id] = (tokens - 1.0, last)\n            return True\n        return False\n\n    def refill(self) -> None:\n        \"\"\"\n        Convenience method to refill all buckets.  Useful in tests or when\n        you want to trigger a global refill without making a request.\n        \"\"\"\n        now = time.monotonic()\n        for user_id, (tokens, last) in self._buckets.items():\n            elapsed = now - last\n            tokens += elapsed * self.refill_rate\n            tokens = min(tokens, self.capacity)\n            self._buckets[user_id] = (tokens, now)\n\n\n# --------------------------------------------------------------------------- #\n# Example: testing burst traffic\n# --------------------------------------------------------------------------- #\n\nif __name__ == \"__main__\":\n    limiter = RateLimiter(capacity=5, refill_rate=1.0)  # 5 tokens max, 1 token/sec\n\n    user = \"alice\"\n\n    # Simulate a burst of 10 requests in quick succession\n    print(\"Burst test (10 rapid requests):\")\n    for i in range(10):\n        allowed = limiter.allow_request(user)\n        print(f\"Request {i+1:2d}: {'ALLOWED' if allowed else 'THROTTLED'}\")\n\n    # Wait 3 seconds to allow some tokens to refill\n    time.sleep(3)\n\n    # Another burst of 4 requests\n    print(\"\\nAfter 3\u2011second pause:\")\n    for i in range(4):\n        allowed = limiter.allow_request(user)\n        print(f\"Request {i+1:2d}: {'ALLOWED",
+    "latency_sec": 0.9554,
+    "prompt_tokens": 326,
+    "completion_tokens": 700,
+    "simulated_cost": 0.1026,
+    "from_cache": false
+  },
+  "b2aac320c6fd8599fd16559b67dd7e32e7d59c505aa4dc1e554acff6e10bf718": {
+    "tier": "model_a",
+    "model_id": "openai/gpt-oss-20b",
+    "response": "### TCP vs. UDP \u2013 The Big Picture\n\n| Feature | TCP (Transmission Control Protocol) | UDP (User Datagram Protocol) |\n|---------|-------------------------------------|------------------------------|\n| **Connection** | **Connection\u2011oriented** \u2013 a three\u2011way handshake establishes a session before data is sent. | **Connectionless** \u2013 packets (datagrams) are sent without any prior handshake. |\n| **Reliability** | **Reliable** \u2013 guarantees that every byte arrives in order, retransmits lost packets, and detects errors. | **Unreliable** \u2013 no guarantee of delivery, ordering, or error recovery. |\n| **Ordering** | **Ordered** \u2013 data is reassembled in the exact order it was sent. | **Unordered** \u2013 packets may arrive out of sequence; the application must handle ordering if needed. |\n| **Flow & Congestion Control** | Uses flow control (windowing) and congestion control (e.g., TCP Reno, Cubic) to avoid overwhelming the network. | No flow or congestion control; the sender can transmit as fast as it wants. |\n| **Header Size** | 20 bytes (minimum) + options (up to 60 bytes). | 8 bytes (fixed). |\n| **Overhead** | Higher overhead due to headers, acknowledgments, retransmissions, and connection setup/teardown. | Lower overhead; just the 8\u2011byte header. |\n| **Speed** | Slower due to reliability mechanisms. | Faster because of minimal protocol overhead. |\n| **Use Cases** | \u2022 Web browsing (HTTP/HTTPS) <br>\u2022 Email (SMTP, IMAP, POP3) <br>\u2022 File transfer (FTP, SFTP) <br>\u2022 Remote login (SSH, Telnet) | \u2022 Streaming media (audio/video) <br>\u2022 Online gaming <br>\u2022 VoIP (RTP) <br>\u2022 DNS queries <br>\u2022 DHCP, SNMP |\n| **Typical Port Numbers** | Well\u2011known ports: 80 (HTTP), 443 (HTTPS), 22 (SSH), 25 (SMTP), 53 (DNS over TCP), 21 (FTP) | Well\u2011known ports: 53 (DNS over UDP), 123 (NTP), 67/68 (DHCP), 500 (IPSec IKE), 3478 (STUN) |\n\n---\n\n## How They Work Under the Hood\n\n### TCP\n\n1. **Connection Establishment**  \n   - **SYN** \u2192 **SYN\u2011ACK** \u2192 **ACK** (three\u2011way handshake).  \n   - Both sides agree on initial sequence numbers and window sizes.\n\n2. **Data Transfer**  \n   - Data is split into segments, each with a sequence number.  \n   - Receiver sends **ACKs** for received segments.  \n   - If an ACK is not received within a timeout, the segment is retransmitted.  \n   - **Sliding window** allows multiple segments in flight, but flow control limits the amount of unacknowledged data.\n\n3. **Congestion Control**  \n   - Algorithms (Slow Start, Congestion Avoidance, Fast Retransmit, Fast Recovery) adjust the sending rate based on network feedback.\n\n4. **Connection Teardown**  \n   - Four\u2011way FIN/ACK exchange to gracefully close the session.\n\n### UDP",
+    "latency_sec": 1.0218,
+    "prompt_tokens": 83,
+    "completion_tokens": 700,
+    "simulated_cost": 0.0783,
+    "from_cache": false
+  },
+  "bb9889f6182c3d36dce8b02467cc3465abe2b6304d2eaa2bf0b33ff4a0fc5674": {
+    "tier": "model_a",
+    "model_id": "openai/gpt-oss-20b",
+    "response": "APPROVED",
+    "latency_sec": 0.577,
+    "prompt_tokens": 808,
+    "completion_tokens": 29,
+    "simulated_cost": 0.0837,
+    "from_cache": false
   }
 }
